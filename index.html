@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Super Market System</title>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --rc: #2196f3; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f5f7fb;
+      display: flex; flex-direction: column;
+      height: 100vh; overflow: hidden;
+    }
+
+    /* ── Lucide icon defaults ── */
+    svg.lucide { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f36 0%, #2c3470 100%);
+      color: #fff; padding: 0 20px;
+      display: flex; align-items: center; gap: 14px;
+      height: 54px; flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,.3); z-index: 10;
+    }
+    .hlogo svg { width: 22px; height: 22px; color: #fff; }
+    header h1 { font-size: 16px; font-weight: 700; flex: 1; }
+    header h1 small { font-size: 11px; font-weight: 400; color: #7a82a8; margin-left: 8px; }
+
+    .conn { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #7a82a8; }
+    .conn-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #444;
+      flex-shrink: 0; transition: background .3s, box-shadow .3s;
+    }
+    .conn-dot.on  { background: #51cf66; box-shadow: 0 0 6px #51cf6688; }
+    .conn-dot.off { background: #ff6b6b; }
+
+    /* ── Layout ── */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    aside {
+      width: 220px; background: #1e2540;
+      overflow-y: auto; flex-shrink: 0; padding-bottom: 14px;
+    }
+    aside::-webkit-scrollbar { width: 4px; }
+    aside::-webkit-scrollbar-thumb { background: #2a3260; border-radius: 2px; }
+
+    .role-card {
+      margin: 10px 8px 4px; padding: 9px 12px;
+      border-radius: 8px; border-left: 3px solid #3b5bdb;
+      background: rgba(255,255,255,.03);
+    }
+    .role-head { display: flex; align-items: center; gap: 8px; }
+    .role-head svg { width: 15px; height: 15px; color: #8891b8; }
+    .role-name { font-size: 12.5px; font-weight: 700; color: #c8d0ec; flex: 1; }
+    .role-count {
+      background: rgba(255,255,255,.07); color: #606888;
+      font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 10px;
+    }
+    .sect {
+      padding: 9px 12px 2px 18px;
+      font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px;
+      color: #353d5c; font-weight: 800;
+    }
+    .sidebar-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 7px 10px; margin: 1px 6px;
+      border-radius: 6px; border: none; background: transparent;
+      color: #606888; font-size: 12px; text-align: left; cursor: pointer;
+      width: calc(100% - 12px); transition: background .12s, color .12s;
+    }
+    .sidebar-btn:hover { background: #252d4a; color: #c8d0ec; }
+    .sidebar-btn.active { background: var(--rc); color: #fff; }
+    .num {
+      background: #1a2038; color: #404868;
+      border-radius: 4px; font-size: 9.5px; font-weight: 700;
+      min-width: 19px; height: 16px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sidebar-btn.active .num { background: rgba(255,255,255,.2); color: #fff; }
+
+    /* ── Query Panel ── */
+    .query-panel {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+      border-right: 1px solid #e0e3ef;
+    }
+
+    .breadcrumb {
+      height: 0; overflow: hidden; display: flex; align-items: center;
+      gap: 5px; padding: 0 18px; font-size: 12px; color: #8891b8;
+      background: #fff; border-bottom: 1px solid #eceef6;
+      flex-shrink: 0; transition: height .18s;
+    }
+    .breadcrumb.on { height: 34px; }
+    .breadcrumb svg { width: 12px; height: 12px; color: #c8cce0; }
+    .bc-role { font-weight: 600; }
+    .bc-cur { color: #1a1f36; font-weight: 600; }
+
+    .qscroll {
+      flex: 1; overflow-y: auto; padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Welcome */
+    .welcome {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+    }
+    .welcome svg.welcome-icon { width: 44px; height: 44px; color: #c8d0e8; }
+    .welcome h2 { font-size: 16px; color: #505878; font-weight: 600; }
+    .welcome p { font-size: 13px; color: #9099b8; }
+    .wchips { display: flex; gap: 8px; margin-top: 8px; }
+    .wchip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; color: #fff;
+    }
+    .wchip svg { width: 12px; height: 12px; }
+
+    /* Query view */
+    .query-view { display: none; flex-direction: column; gap: 11px; }
+    .query-view.on { display: flex; }
+
+    /* Step bar */
+    .step-bar {
+      background: #fff; border-radius: 10px; padding: 11px 14px 9px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06); display: none;
+    }
+    .step-bar.on { display: block; }
+    .step-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #8891b8; font-weight: 700; margin-bottom: 9px; }
+    .steps { display: flex; align-items: flex-start; }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .step-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid #dde0ef; background: #fff; color: #aab0cc;
+      font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .step-dot.cur { border-color: var(--rc); background: var(--rc); color: #fff; }
+    .step-lbl { font-size: 9.5px; color: #aab0cc; white-space: nowrap; }
+    .step-lbl.cur { color: var(--rc); font-weight: 600; }
+    .step-conn { flex: 1; height: 2px; background: #dde0ef; margin: 0 3px; margin-bottom: 16px; }
+
+    /* Query header */
+    .qv-head { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: var(--rc); color: #fff; border-radius: 6px;
+      padding: 3px 10px; font-size: 11px; font-weight: 800; flex-shrink: 0;
+    }
+    .qv-head h2 { font-size: 14px; color: #1a1f36; font-weight: 600; flex: 1; }
+    .run-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--rc); color: #fff; border: none;
+      border-radius: 7px; padding: 6px 15px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; transition: filter .15s;
+    }
+    .run-btn svg { width: 13px; height: 13px; }
+    .run-btn:hover { filter: brightness(1.12); }
+    .run-btn:disabled { filter: grayscale(.5) brightness(.8); cursor: default; }
+
+    /* Objective */
+    .objective {
+      background: #fff; border-left: 3px solid var(--rc);
+      border-radius: 8px; padding: 10px 13px;
+      display: flex; align-items: flex-start; gap: 9px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .objective svg { width: 15px; height: 15px; color: var(--rc); margin-top: 1px; flex-shrink: 0; }
+    .obj-text { font-size: 12.5px; color: #444; line-height: 1.5; }
+    .obj-text b { color: #1a1f36; }
+
+    /* SQL card */
+    .sql-card {
+      background: #1a1f36; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .sql-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 13px; background: #141829; border-bottom: 1px solid #1e2540;
+    }
+    .sql-lang { display: flex; align-items: center; gap: 8px; }
+    .lang-badge {
+      background: #1e2d50; color: #4a90d9; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; font-family: monospace;
+    }
+    .sql-file { font-size: 11px; color: #353d5c; }
+    .copy-btn {
+      display: flex; align-items: center; gap: 5px;
+      border: 1px solid #252d4a; background: transparent; color: #606888;
+      font-size: 11px; padding: 3px 9px; border-radius: 5px; cursor: pointer;
+      transition: background .12s, color .12s;
+    }
+    .copy-btn svg { width: 12px; height: 12px; }
+    .copy-btn:hover { background: #252d4a; color: #c8d0ec; }
+
+    .sql-body { padding: 8px 0; overflow-x: auto; }
+    .sql-line {
+      display: flex; font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px; line-height: 1.65;
+    }
+    .sql-line:hover { background: rgba(255,255,255,.025); }
+    .ln {
+      color: #2e3858; min-width: 32px; text-align: right;
+      padding-right: 12px; flex-shrink: 0; user-select: none;
+      font-size: 10.5px; padding-top: 2px;
+    }
+    .lc { color: #cdd3e0; white-space: pre; padding-right: 14px; }
+
+    /* Results */
+    .results-wrap {
+      background: #fff; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+    .results-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 13px; border-bottom: 1px solid #f0f1f8;
+    }
+    .results-lbl { font-size: 10px; font-weight: 700; color: #8891b8; text-transform: uppercase; letter-spacing: .8px; }
+    .row-badge {
+      background: #eef0ff; color: var(--rc);
+      font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px;
+    }
+    .results-box { overflow: auto; max-height: 240px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      background: #f8f9fd; color: #3a4060; font-weight: 700; font-size: 11px;
+      padding: 8px 13px; text-align: left; border-bottom: 2px solid #e8eaf2;
+      white-space: nowrap; position: sticky; top: 0; z-index: 1;
+    }
+    tbody tr:nth-child(even) { background: #fafbfe; }
+    tbody tr:hover { background: #f0f3ff; }
+    tbody td { padding: 6px 13px; border-bottom: 1px solid #f0f2f8; color: #333; }
+
+    .msg { padding: 24px; font-size: 13px; color: #888; text-align: center; }
+    .msg.ok { color: #2b8a3e; }
+    .msg.err { color: #c92a2a; }
+    .spin-wrap {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 24px; color: #888; font-size: 13px;
+    }
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid #e0e3ef; border-top-color: var(--rc);
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Table Panel ── */
+    .table-panel {
+      width: 380px; flex-shrink: 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #f5f7fb;
+    }
+    .tpanel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: #fff; border-bottom: 1px solid #eceef6;
+      flex-shrink: 0;
+    }
+    .tpanel-title {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 700; color: #3a4060;
+    }
+    .tpanel-title svg { width: 14px; height: 14px; color: #6878a0; }
+    .tpanel-right { display: flex; align-items: center; gap: 8px; }
+    .tpanel-sub { font-size: 11px; color: #8891b8; }
+    .toggle-grid-btn {
+      display: flex; align-items: center; gap: 4px;
+      background: transparent; border: 1px solid #dde0ef; color: #8891b8;
+      font-size: 11px; padding: 3px 9px; border-radius: 5px; cursor: pointer;
+      transition: background .12s, color .12s;
+    }
+    .toggle-grid-btn svg { width: 12px; height: 12px; }
+    .toggle-grid-btn:hover { background: #f0f1f8; color: #444; }
+
+    .tgrid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 7px; padding: 10px; overflow: hidden; flex-shrink: 0;
+      background: #fff; border-bottom: 1px solid #eceef6;
+      max-height: 600px;
+      transition: max-height .25s ease, padding .25s ease, border-color .25s;
+    }
+    .tgrid.collapsed {
+      max-height: 0; padding-top: 0; padding-bottom: 0;
+      border-bottom-color: transparent;
+    }
+    .tcard {
+      background: #f5f7fb; border-radius: 8px; padding: 10px 10px 8px;
+      cursor: pointer; border: 2px solid transparent;
+      transition: border-color .15s, background .15s;
+    }
+    .tcard:hover { background: #eef0ff; border-color: #c8d0ff; }
+    .tcard.sel { border-color: var(--rc); background: #eef0ff; }
+    .tcard-icon svg { width: 20px; height: 20px; color: #7880a8; margin-bottom: 6px; }
+    .tcard.sel .tcard-icon svg { color: var(--rc); }
+    .tcard-name { font-size: 10.5px; font-weight: 700; color: #1a1f36; margin-bottom: 2px; word-break: break-all; }
+    .tcard-count { font-size: 10px; color: #8891b8; }
+
+    .tdetail { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .tdetail-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px 8px; flex-shrink: 0;
+      background: #fff; border-bottom: 1px solid #eceef6;
+    }
+    .tdetail-name { font-size: 13px; font-weight: 700; color: #1a1f36; flex: 1; }
+    .tback, .trefresh {
+      display: flex; align-items: center; gap: 4px;
+      background: transparent; border: 1px solid #dde0ef; color: #8891b8;
+      font-size: 11px; padding: 3px 9px; border-radius: 5px; cursor: pointer;
+      transition: background .12s, color .12s;
+    }
+    .tback svg, .trefresh svg { width: 13px; height: 13px; }
+    .tback:hover, .trefresh:hover { background: #f0f1f8; color: #444; }
+    #trefresh-btn.spinning svg { animation: spin .6s linear infinite; }
+    .tdetail-box { flex: 1; overflow: auto; }
+
+    .tplaceholder {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px; color: #b0b8d0; padding: 20px;
+    }
+    .tplaceholder svg { width: 36px; height: 36px; color: #c8d0e8; }
+    .tplaceholder p { font-size: 12.5px; text-align: center; color: #9099b8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="hlogo"><i data-lucide="shopping-cart"></i></span>
+  <h1>Super Market System <small>Database Dashboard</small></h1>
+  <div class="conn">
+    <div class="conn-dot" id="conn-dot"></div>
+    <span id="conn-lbl">Connecting...</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ── Query Sidebar ── -->
+  <aside>
+    <div class="role-card" style="border-left-color:#2196f3">
+      <div class="role-head">
+        <i data-lucide="user"></i>
+        <span class="role-name">Customer</span>
+        <span class="role-count">3</span>
+      </div>
+    </div>
+    <div class="sect">Purchase History</div>
+    <button class="sidebar-btn" onclick="show(1,this)"><span class="num">1</span> My Purchase History</button>
+    <div class="sect">Spending Analysis</div>
+    <button class="sidebar-btn" onclick="show(7,this)"><span class="num">7</span> Above Avg Spenders</button>
+    <button class="sidebar-btn" onclick="show(9,this)"><span class="num">9</span> Customer Segments</button>
+
+    <div class="role-card" style="border-left-color:#00b894">
+      <div class="role-head">
+        <i data-lucide="receipt"></i>
+        <span class="role-name">Cashier</span>
+        <span class="role-count">7</span>
+      </div>
+    </div>
+    <div class="sect">Overview</div>
+    <button class="sidebar-btn" onclick="show(2,this)"><span class="num">2</span> Products &amp; Sales</button>
+    <button class="sidebar-btn" onclick="show(6,this)"><span class="num">6</span> Daily Revenue</button>
+    <div class="sect">Process New Sale</div>
+    <button class="sidebar-btn" onclick="show(11,this)"><span class="num">11</span> Insert Sale</button>
+    <button class="sidebar-btn" onclick="show(12,this)"><span class="num">12</span> Add Sale Item</button>
+    <button class="sidebar-btn" onclick="show(13,this)"><span class="num">13</span> Record Payment</button>
+    <button class="sidebar-btn" onclick="show(14,this)"><span class="num">14</span> Update Stock</button>
+    <button class="sidebar-btn" onclick="show(16,this)"><span class="num">16</span> Verify Sale</button>
+
+    <div class="role-card" style="border-left-color:#6c5ce7">
+      <div class="role-head">
+        <i data-lucide="store"></i>
+        <span class="role-name">Manager</span>
+        <span class="role-count">6</span>
+      </div>
+    </div>
+    <div class="sect">Suppliers</div>
+    <button class="sidebar-btn" onclick="show(3,this)"><span class="num">3</span> Suppliers &amp; Products</button>
+    <button class="sidebar-btn" onclick="show(4,this)"><span class="num">4</span> Suppliers 1+ Products</button>
+    <div class="sect">Inventory</div>
+    <button class="sidebar-btn" onclick="show(8,this)"><span class="num">8</span> Products Never Sold</button>
+    <button class="sidebar-btn" onclick="show(10,this)"><span class="num">10</span> Stock Status</button>
+    <div class="sect">Refunds</div>
+    <button class="sidebar-btn" onclick="show(5,this)"><span class="num">5</span> High Refund Approvals</button>
+    <button class="sidebar-btn" onclick="show(15,this)"><span class="num">15</span> Delete Refund</button>
+  </aside>
+
+  <!-- ── Query Panel ── -->
+  <div class="query-panel">
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="bc-role" id="bc-role"></span>
+      <i data-lucide="chevron-right"></i>
+      <span id="bc-sect"></span>
+      <i data-lucide="chevron-right"></i>
+      <span class="bc-cur" id="bc-cur"></span>
+    </div>
+
+    <div class="qscroll">
+      <div class="welcome" id="welcome">
+        <i data-lucide="database" class="welcome-icon"></i>
+        <h2>Pick a query from the sidebar</h2>
+        <p>17 queries covering all required SQL capabilities</p>
+        <div class="wchips">
+          <span class="wchip" style="background:#2196f3"><i data-lucide="user"></i> Customer</span>
+          <span class="wchip" style="background:#00b894"><i data-lucide="receipt"></i> Cashier</span>
+          <span class="wchip" style="background:#6c5ce7"><i data-lucide="store"></i> Manager</span>
+        </div>
+      </div>
+
+      <div class="query-view" id="query-view">
+        <div class="step-bar" id="step-bar">
+          <div class="step-title">New Sale — Step Progress</div>
+          <div class="steps" id="steps-row"></div>
+        </div>
+
+        <div class="qv-head">
+          <span class="badge" id="q-badge"></span>
+          <h2 id="q-title"></h2>
+          <button class="run-btn" id="run-btn" onclick="runQuery()">
+            <i data-lucide="play"></i> Run
+          </button>
+        </div>
+
+        <div class="objective">
+          <i data-lucide="lightbulb"></i>
+          <div class="obj-text"><b>Objective:</b> <span id="q-obj"></span></div>
+        </div>
+
+        <div class="sql-card">
+          <div class="sql-toolbar">
+            <div class="sql-lang">
+              <span class="lang-badge">MySQL</span>
+              <span class="sql-file">queries.sql</span>
+            </div>
+            <button class="copy-btn" onclick="copySQL()">
+              <i data-lucide="copy"></i> Copy
+            </button>
+          </div>
+          <div class="sql-body" id="q-sql"></div>
+        </div>
+
+        <div class="results-wrap">
+          <div class="results-head">
+            <span class="results-lbl">Results</span>
+            <span class="row-badge" id="row-badge" style="display:none"></span>
+          </div>
+          <div class="results-box" id="results-box">
+            <div class="msg">Run the query to see results.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Table Panel ── -->
+  <div class="table-panel">
+    <div class="tpanel-header">
+      <span class="tpanel-title">
+        <i data-lucide="table-2"></i> Tables
+      </span>
+      <div class="tpanel-right">
+        <span class="tpanel-sub">11 tables</span>
+        <button class="toggle-grid-btn" id="toggle-grid-btn" onclick="toggleGrid()">
+          <i data-lucide="chevron-up" id="toggle-grid-icon"></i>
+          <span id="toggle-grid-text">Hide</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tgrid" id="tgrid"></div>
+
+    <div class="tdetail" id="tdetail">
+      <div class="tplaceholder" id="tplaceholder">
+        <i data-lucide="mouse-pointer-click"></i>
+        <p>Click any table above to browse its data</p>
+      </div>
+      <div id="tdetail-inner" style="display:none; flex:1; overflow:hidden; flex-direction:column;">
+        <div class="tdetail-header">
+          <button class="tback" onclick="clearDetail()">
+            <i data-lucide="arrow-left"></i> Back
+          </button>
+          <span class="tdetail-name" id="tdetail-name"></span>
+          <span class="row-badge" id="tdetail-count"></span>
+          <button class="trefresh" id="trefresh-btn" onclick="refreshTable()" title="Refresh">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+        <div class="tdetail-box" id="tdetail-box"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SALE_STEPS  = [11, 12, 13, 14, 16]
+const STEP_LABELS = { 11:'Insert Sale', 12:'Add Items', 13:'Payment', 14:'Stock', 16:'Verify' }
+
+const TABLES = ['tbl_Customer','tbl_Manager','tbl_Supplier','tbl_Cashier','tbl_Product',
+                 'tbl_Sale','tbl_Sale_Item','tbl_Payment','tbl_Purchase','tbl_Purchase_Item','tbl_Refund']
+const TICONS = {
+  tbl_Customer:'user', tbl_Manager:'building-2', tbl_Supplier:'truck',
+  tbl_Cashier:'badge', tbl_Product:'shopping-bag', tbl_Sale:'shopping-cart',
+  tbl_Sale_Item:'list', tbl_Payment:'credit-card', tbl_Purchase:'package',
+  tbl_Purchase_Item:'layers', tbl_Refund:'rotate-ccw'
+}
+
+const qmeta = {
+  1:  { color:'#2196f3', role:'Customer', sect:'Purchase History',
+        title:'Sale Details (INNER JOIN)',
+        obj:'Retrieve full sale records joining sale, customer, and cashier tables using INNER JOIN.',
+        sql:`SELECT s.SaleID, s.SaleDate, c.CustomerName, ca.CashierName, s.TotalAmount\nFROM tbl_Sale s\nINNER JOIN tbl_Customer c ON s.CustomerID = c.CustomerID\nINNER JOIN tbl_Cashier ca ON s.CashierID = ca.CashierID\nORDER BY s.SaleDate` },
+  2:  { color:'#00b894', role:'Cashier', sect:'Overview',
+        title:'Products vs Sales (LEFT JOIN)',
+        obj:'List all products and show which ones appear in any sale — unsold products show NULL in SaleID (LEFT JOIN).',
+        sql:`SELECT p.ProductName, p.ProductPrice, si.SaleID\nFROM tbl_Product p\nLEFT JOIN tbl_Sale_Item si ON p.ProductID = si.ProductID\nORDER BY p.ProductName` },
+  3:  { color:'#6c5ce7', role:'Manager', sect:'Suppliers',
+        title:'Suppliers & Products (RIGHT JOIN)',
+        obj:'List all suppliers with their products — suppliers with no products still appear using RIGHT JOIN.',
+        sql:`SELECT s.SupplierName, p.ProductName, p.ProductPrice\nFROM tbl_Product p\nRIGHT JOIN tbl_Supplier s ON p.SupplierID = s.SupplierID\nORDER BY s.SupplierName` },
+  4:  { color:'#6c5ce7', role:'Manager', sect:'Suppliers',
+        title:'Suppliers with More Than One Product',
+        obj:'Use GROUP BY and HAVING to find suppliers who supply more than one product.',
+        sql:`SELECT s.SupplierName, COUNT(p.ProductID) AS ProductCount\nFROM tbl_Supplier s\nJOIN tbl_Product p ON s.SupplierID = p.SupplierID\nGROUP BY s.SupplierName\nHAVING COUNT(p.ProductID) > 1\nORDER BY ProductCount DESC` },
+  5:  { color:'#6c5ce7', role:'Manager', sect:'Refunds',
+        title:'Managers with High Refund Totals',
+        obj:'Use HAVING to filter managers whose total approved refunds exceed 25.',
+        sql:`SELECT m.ManagerName, COUNT(r.RefundID) AS RefundCount, SUM(r.Amount) AS TotalRefunded\nFROM tbl_Manager m\nJOIN tbl_Refund r ON m.ManagerID = r.ManagerID\nGROUP BY m.ManagerName\nHAVING SUM(r.Amount) > 25\nORDER BY TotalRefunded DESC` },
+  6:  { color:'#00b894', role:'Cashier', sect:'Overview',
+        title:'Daily Revenue Summary',
+        obj:'Group sales by date to show the number of transactions and total revenue per day.',
+        sql:`SELECT SaleDate, COUNT(SaleID) AS NumSales, SUM(TotalAmount) AS DailyRevenue\nFROM tbl_Sale\nGROUP BY SaleDate\nORDER BY SaleDate` },
+  7:  { color:'#2196f3', role:'Customer', sect:'Spending Analysis',
+        title:'Customers Above Average Spending',
+        obj:'Use a subquery to find customers whose sale total exceeds the overall average spending.',
+        sql:`SELECT c.CustomerName, s.TotalAmount\nFROM tbl_Sale s\nJOIN tbl_Customer c ON s.CustomerID = c.CustomerID\nWHERE s.TotalAmount > (SELECT AVG(TotalAmount) FROM tbl_Sale)\nORDER BY s.TotalAmount DESC` },
+  8:  { color:'#6c5ce7', role:'Manager', sect:'Inventory',
+        title:'Products Never Sold',
+        obj:'Use a NOT IN subquery to find products that have never appeared in any sale item.',
+        sql:`SELECT ProductName, ProductStockQuantity\nFROM tbl_Product\nWHERE ProductID NOT IN (SELECT DISTINCT ProductID FROM tbl_Sale_Item)` },
+  9:  { color:'#2196f3', role:'Customer', sect:'Spending Analysis',
+        title:'Customer Segments (CASE)',
+        obj:'Label each customer as VIP, Regular, or New based on total spending using a CASE expression.',
+        sql:`SELECT c.CustomerName, SUM(s.TotalAmount) AS TotalSpent,\n    CASE\n        WHEN SUM(s.TotalAmount) >= 500 THEN 'VIP'\n        WHEN SUM(s.TotalAmount) >= 300 THEN 'Regular'\n        ELSE 'New'\n    END AS CustomerType\nFROM tbl_Sale s\nJOIN tbl_Customer c ON s.CustomerID = c.CustomerID\nGROUP BY c.CustomerName\nORDER BY TotalSpent DESC` },
+  10: { color:'#6c5ce7', role:'Manager', sect:'Inventory',
+        title:'Stock Status Labels (CASE)',
+        obj:'Use CASE to label each product stock level as Critical (< 50), Low (< 100), or OK.',
+        sql:`SELECT ProductName, ProductStockQuantity,\n    CASE\n        WHEN ProductStockQuantity < 50 THEN 'Critical'\n        WHEN ProductStockQuantity < 100 THEN 'Low'\n        ELSE 'OK'\n    END AS StockStatus\nFROM tbl_Product\nORDER BY ProductStockQuantity ASC` },
+  11: { color:'#00b894', role:'Cashier', sect:'Process New Sale',
+        title:'Insert Sale (INSERT)',
+        obj:'Insert a new sale using MAX(SaleID)+1 so it always gets the next available ID and can run multiple times.',
+        sql:`INSERT INTO tbl_Sale (SaleID, SaleDate, TotalAmount, CustomerID, CashierID)\nSELECT MAX(SaleID)+1, '2025-05-21', 185, 3, 5\nFROM tbl_Sale` },
+  12: { color:'#00b894', role:'Cashier', sect:'Process New Sale',
+        title:'Add Sale Item (INSERT)',
+        obj:'Insert one item linked to the latest sale using MAX(SaleID) so it always matches the most recent sale.',
+        sql:`INSERT INTO tbl_Sale_Item (SaleID, ItemID, Quantity, UnitPrice, ProductID)\nSELECT MAX(SaleID), 1, 2, 30, 3\nFROM tbl_Sale` },
+  13: { color:'#00b894', role:'Cashier', sect:'Process New Sale',
+        title:'Record Payment (INSERT)',
+        obj:'Insert a payment record using MAX(PaymentID)+1 and linking to the latest sale via MAX(SaleID).',
+        sql:`INSERT INTO tbl_Payment (PaymentID, PaymentMethod, Amount, SaleID)\nSELECT MAX(PaymentID)+1, 'Card', 185, (SELECT MAX(SaleID) FROM tbl_Sale)\nFROM tbl_Payment` },
+  14: { color:'#00b894', role:'Cashier', sect:'Process New Sale',
+        title:'Update Stock (UPDATE)',
+        obj:'Deduct the sold quantity from product stock for the item in the new sale.',
+        sql:`UPDATE tbl_Product\nSET ProductStockQuantity = ProductStockQuantity - 2\nWHERE ProductID = 3` },
+  15: { color:'#6c5ce7', role:'Manager', sect:'Refunds',
+        title:'Delete Latest Refund (DELETE)',
+        obj:'Delete the most recent refund using ORDER BY RefundID DESC + LIMIT 1 — always targets the latest record.',
+        sql:`DELETE FROM tbl_Refund\nORDER BY RefundID DESC\nLIMIT 1` },
+  16: { color:'#00b894', role:'Cashier', sect:'Process New Sale',
+        title:'Verify New Sale',
+        obj:'Show the full receipt of the most recently inserted sale using MAX(SaleID) to avoid hardcoding an ID.',
+        sql:`SELECT s.SaleID, s.SaleDate, c.CustomerName, ca.CashierName,\n       p.ProductName, si.Quantity, si.UnitPrice,\n       (si.Quantity * si.UnitPrice) AS LineTotal, pay.PaymentMethod\nFROM tbl_Sale s\nJOIN tbl_Customer c ON s.CustomerID = c.CustomerID\nJOIN tbl_Cashier ca ON s.CashierID = ca.CashierID\nJOIN tbl_Sale_Item si ON s.SaleID = si.SaleID\nJOIN tbl_Product p ON si.ProductID = p.ProductID\nJOIN tbl_Payment pay ON s.SaleID = pay.SaleID\nWHERE s.SaleID = (SELECT MAX(SaleID) FROM tbl_Sale AS tmp)` }
+}
+
+const ROLE_ICON = { Customer:'user', Cashier:'receipt', Manager:'store' }
+
+let curId = null, curSQL = '', currentTable = null, gridCollapsed = false
+
+/* ── Query sidebar ── */
+function show(id, btn) {
+  document.querySelectorAll('aside .sidebar-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  curId = id
+  const q = qmeta[id]
+  curSQL = q.sql
+  document.documentElement.style.setProperty('--rc', q.color)
+
+  const bc = document.getElementById('breadcrumb')
+  bc.classList.add('on')
+  document.getElementById('bc-role').textContent = q.role
+  document.getElementById('bc-sect').textContent = q.sect
+  document.getElementById('bc-cur').textContent = q.title
+
+  document.getElementById('welcome').style.display = 'none'
+  document.getElementById('query-view').classList.add('on')
+  document.getElementById('q-badge').textContent = 'Q' + id
+  document.getElementById('q-title').textContent = q.title
+  document.getElementById('q-obj').textContent = q.obj
+
+  renderSQL(q.sql)
+
+  const sb = document.getElementById('step-bar')
+  if (SALE_STEPS.includes(id)) { sb.classList.add('on'); renderSteps(id) }
+  else sb.classList.remove('on')
+
+  document.getElementById('results-box').innerHTML = '<div class="msg">Run the query to see results.</div>'
+  document.getElementById('row-badge').style.display = 'none'
+}
+
+function renderSQL(sql) {
+  const lines = sql.split('\n')
+  document.getElementById('q-sql').innerHTML = lines.map((l, i) =>
+    `<div class="sql-line"><span class="ln">${i + 1}</span><span class="lc">${esc(l) || ' '}</span></div>`
+  ).join('')
+}
+
+function renderSteps(activeId) {
+  const row = document.getElementById('steps-row')
+  row.innerHTML = ''
+  SALE_STEPS.forEach((qid, i) => {
+    const cur = qid === activeId
+    const step = document.createElement('div')
+    step.className = 'step'
+    step.innerHTML = `<div class="step-dot${cur ? ' cur' : ''}">${i + 1}</div>
+      <div class="step-lbl${cur ? ' cur' : ''}">${STEP_LABELS[qid]}</div>`
+    row.appendChild(step)
+    if (i < SALE_STEPS.length - 1) {
+      const conn = document.createElement('div')
+      conn.className = 'step-conn'
+      row.appendChild(conn)
+    }
+  })
+}
+
+/* ── Run query ── */
+async function runQuery() {
+  if (!curId) return
+  const btn = document.getElementById('run-btn')
+  const box = document.getElementById('results-box')
+  const badge = document.getElementById('row-badge')
+  btn.disabled = true
+  btn.innerHTML = '<div class="spinner" style="border-top-color:#fff;border-color:rgba(255,255,255,.3)"></div> Running...'
+  badge.style.display = 'none'
+  box.innerHTML = '<div class="spin-wrap"><div class="spinner"></div>Executing…</div>'
+  try {
+    const res = await fetch(`/api/query/${curId}`)
+    const data = await res.json()
+    if (data.error) { box.innerHTML = `<div class="msg err">⚠ ${esc(data.error)}</div>`; return }
+    if (data.rowsAffected !== null && !data.rows?.length) {
+      box.innerHTML = `<div class="msg ok">${data.rowsAffected} row(s) affected.</div>`; return
+    }
+    if (!data.rows?.length) { box.innerHTML = '<div class="msg">No rows returned.</div>'; return }
+    box.innerHTML = buildTable(data.columns, data.rows)
+    badge.textContent = data.rows.length + ' rows'
+    badge.style.display = ''
+  } catch {
+    box.innerHTML = '<div class="msg err">Cannot reach server.</div>'
+  } finally {
+    btn.disabled = false
+    btn.innerHTML = '<i data-lucide="play"></i> Run'
+    lucide.createIcons({ el: btn })
+  }
+}
+
+/* ── Table panel ── */
+async function initTableCards() {
+  const grid = document.getElementById('tgrid')
+  TABLES.forEach(name => {
+    const card = document.createElement('div')
+    card.className = 'tcard'
+    card.id = 'tcard-' + name
+    card.innerHTML = `<div class="tcard-icon"><i data-lucide="${TICONS[name] || 'table-2'}"></i></div>
+      <div class="tcard-name">${name.replace('tbl_', '')}</div>
+      <div class="tcard-count" id="tc-${name}">…</div>`
+    card.onclick = () => openTable(name)
+    grid.appendChild(card)
+  })
+  lucide.createIcons({ el: grid })
+
+  try {
+    const res = await fetch('/api/counts')
+    if (res.ok) {
+      const counts = await res.json()
+      TABLES.forEach(n => {
+        const el = document.getElementById('tc-' + n)
+        if (el) el.textContent = (counts[n] ?? '?') + ' rows'
+      })
+    }
+  } catch {}
+}
+
+async function openTable(name) {
+  currentTable = name
+  document.querySelectorAll('.tcard').forEach(c => c.classList.remove('sel'))
+  document.getElementById('tcard-' + name).classList.add('sel')
+  collapseGrid(true)
+  document.getElementById('tplaceholder').style.display = 'none'
+  const inner = document.getElementById('tdetail-inner')
+  inner.style.display = 'flex'
+  inner.style.flexDirection = 'column'
+  await fetchTable(name)
+}
+
+async function fetchTable(name) {
+  document.getElementById('tdetail-name').textContent = name
+  document.getElementById('tdetail-count').textContent = ''
+  const box = document.getElementById('tdetail-box')
+  box.innerHTML = '<div class="spin-wrap"><div class="spinner"></div>Loading…</div>'
+  try {
+    const res = await fetch(`/api/table/${name}`)
+    const data = await res.json()
+    if (data.error) { box.innerHTML = `<div class="msg err">⚠ ${esc(data.error)}</div>`; return }
+    document.getElementById('tdetail-count').textContent = data.rows.length + ' rows'
+    box.innerHTML = data.rows.length === 0 ? '<div class="msg">Table is empty.</div>' : buildTable(data.columns, data.rows)
+  } catch { box.innerHTML = '<div class="msg err">Cannot reach server.</div>' }
+}
+
+async function refreshTable() {
+  if (!currentTable) return
+  const btn = document.getElementById('trefresh-btn')
+  btn.classList.add('spinning')
+  await fetchTable(currentTable)
+  btn.classList.remove('spinning')
+}
+
+function clearDetail() {
+  currentTable = null
+  document.querySelectorAll('.tcard').forEach(c => c.classList.remove('sel'))
+  document.getElementById('tplaceholder').style.display = 'flex'
+  document.getElementById('tdetail-inner').style.display = 'none'
+  collapseGrid(false)
+}
+
+function collapseGrid(collapse) {
+  gridCollapsed = collapse
+  document.getElementById('tgrid').classList.toggle('collapsed', collapse)
+  const icon = document.getElementById('toggle-grid-icon')
+  const text = document.getElementById('toggle-grid-text')
+  icon.setAttribute('data-lucide', collapse ? 'chevron-down' : 'chevron-up')
+  text.textContent = collapse ? 'Tables' : 'Hide'
+  lucide.createIcons({ el: document.getElementById('toggle-grid-btn') })
+}
+
+function toggleGrid() { collapseGrid(!gridCollapsed) }
+
+/* ── Utilities ── */
+function buildTable(cols, rows) {
+  const head = cols.map(c => `<th>${esc(String(c))}</th>`).join('')
+  const body = rows.map(r =>
+    `<tr>${cols.map(c => `<td>${r[c] != null ? esc(String(r[c])) : '—'}</td>`).join('')}</tr>`
+  ).join('')
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+}
+
+function copySQL() {
+  navigator.clipboard.writeText(curSQL)
+  const btn = document.querySelector('.copy-btn')
+  btn.innerHTML = '<i data-lucide="check"></i> Copied!'
+  lucide.createIcons({ el: btn })
+  setTimeout(() => {
+    btn.innerHTML = '<i data-lucide="copy"></i> Copy'
+    lucide.createIcons({ el: btn })
+  }, 1500)
+}
+
+/* ── Connection check ── */
+async function checkConn() {
+  const dot = document.getElementById('conn-dot')
+  const lbl = document.getElementById('conn-lbl')
+  try {
+    const r = await fetch('/api/query/1', { signal: AbortSignal.timeout(4000) })
+    dot.className = 'conn-dot ' + (r.ok ? 'on' : 'off')
+    lbl.textContent = r.ok ? 'Connected' : 'DB Error'
+  } catch {
+    dot.className = 'conn-dot off'
+    lbl.textContent = 'Offline'
+  }
+}
+
+lucide.createIcons()
+checkConn()
+initTableCards()
+</script>
+</body>
+</html>
